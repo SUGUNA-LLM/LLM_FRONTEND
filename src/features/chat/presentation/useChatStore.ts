@@ -146,7 +146,6 @@ export const useChatStore = create<ChatState>((set, get) => ({
 //     console.error("Rename failed:", err)
 //   }
 // },
-
 renameSession: async (sessionId: string, title: string) => {
   try {
     await repo.renameSession(sessionId, title)
@@ -156,7 +155,11 @@ renameSession: async (sessionId: string, title: string) => {
         session.session_id === sessionId
           ? {
               ...session,
-              title: title.slice(0, 200),   // ✅ UPDATE DIRECT FIELD
+              title: title
+                .replace(/\*\*(.*?)\*\*/g, '$1')
+                .replace(/^"+|"+$/g, '')
+                .trim()
+                .slice(0, 200),
             }
           : session
       ),
